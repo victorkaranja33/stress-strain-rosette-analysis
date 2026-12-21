@@ -461,12 +461,27 @@ function calculateRosette() {
 
     const type = document.getElementById("rosette").value;
 
-    const ea = Number(document.getElementById("ea").value);
-    const eb = Number(document.getElementById("eb").value);
-    const ec = Number(document.getElementById("ec").value);
+    const eaInput = document.getElementById("ea").value.trim();
+const ebInput = document.getElementById("eb").value.trim();
+const ecInput = document.getElementById("ec").value.trim();
+const youngInput = document.getElementById("young").value.trim();
+const poissonInput = document.getElementById("poisson").value.trim();
 
-    const E = Number(document.getElementById("young").value) * 1000;
-    const nu = Number(document.getElementById("poisson").value);
+// Check for empty fields.
+if ([eaInput, ebInput, ecInput, youngInput, poissonInput]
+    .some(value => value === "")) {
+
+    document.getElementById("rosetteResults").innerHTML =
+        "<p style='color:red;'>Please fill in all strain rosette fields.</p>";
+    return;
+}
+
+// Convert inputs into numbers.
+const ea = Number(eaInput);
+const eb = Number(ebInput);
+const ec = Number(ecInput);
+const E = Number(youngInput) * 1000;
+const nu = Number(poissonInput);
 
     if (![ea, eb, ec, E, nu].every(Number.isFinite) ||
         E <= 0 || nu <= -1 || nu >= 0.5) {
