@@ -224,6 +224,8 @@ button:hover {
 }
 
 #themeToggle {
+    width: auto;
+    margin-top: 0;
     background: #ffffff;
     color: #123456;
     border: none;
