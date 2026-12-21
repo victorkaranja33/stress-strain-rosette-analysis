@@ -484,27 +484,27 @@ const E = Number(youngInput) * 1000;
 const nu = Number(poissonInput);
 
 // Create an empty list for errors.
-let errors = [];
+let validationErrors = [];
 
 // Check numerical inputs.
 if (![ea, eb, ec, E, nu].every(Number.isFinite)) {
-    errors.push("Please enter valid numerical values in all fields.");
+    validationErrors.push("Please enter valid numerical values in all fields.");
 }
 
 // Check Young's modulus.
 if (Number.isFinite(E) && E <= 0) {
-    errors.push("Young's modulus must be greater than zero.");
+    validationErrors.length("Young's modulus must be greater than zero.");
 }
 
 // Check Poisson's ratio.
 if (Number.isFinite(nu) && (nu <= -1 || nu >= 0.5)) {
-    errors.push("Poisson's ratio must be between -1 and 0.5.");
+    validationErrors.push("Poisson's ratio must be between -1 and 0.5.");
 }
 
 // Display all errors together.
 if (errors.length > 0) {
     document.getElementById("rosetteResults").innerHTML =
-        errors.map(error => `<p style="color:red;">${error}</p>`).join("");
+        validationErrors.map((error => `<p style="color:red;">${error}</p>`).join("");
     return;
 }
     let ex, ey, gamma;
