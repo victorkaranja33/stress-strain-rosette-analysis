@@ -9,13 +9,14 @@
 </head>
 
 <body>
-    <header>
+    
+    <header id="home">
         <h1>Stress and Strain Rosette Analysis</h1>
         <p>Interactive Engineering Analysis Application</p>
     </header>
 
     <main>
-        <section>
+        <section id="stress">
             <h2>2D Stress Transformation</h2>
 
             <label>Stress in X direction (MPa)</label>
@@ -35,7 +36,7 @@
             <div id="stressResults"></div>
         </section>
 
-        <section>
+        <section id="rosette">
             <h2>Strain Rosette Analysis</h2>
 
             <label>Rosette type</label>
@@ -63,7 +64,7 @@
 
             <div id="rosetteResults"></div>
           
-<div class="visualization-section">
+<div class="visualization-section" id="mohr">
     <h3>Mohr's Circle</h3>
     <p>Graphical representation of stress transformation.</p>
     <canvas id="mohrCanvas" width="500" height="350"></canvas>
@@ -77,7 +78,7 @@
   
         </section>
         
-<section class="validation-section">
+<section class="validation-section" id="validation">
     <h2>Engineering Validation</h2>
 
     <p>
