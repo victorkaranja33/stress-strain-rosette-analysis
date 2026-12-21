@@ -483,7 +483,7 @@ const ec = Number(ecInput);
 const E = Number(youngInput) * 1000;
 const nu = Number(poissonInput);
 
-// Create an empty list for errors.
+// Create a list to store validation errors.
 let validationErrors = [];
 
 // Check numerical inputs.
@@ -493,7 +493,7 @@ if (![ea, eb, ec, E, nu].every(Number.isFinite)) {
 
 // Check Young's modulus.
 if (Number.isFinite(E) && E <= 0) {
-    validationErrors.length("Young's modulus must be greater than zero.");
+    validationErrors.push("Young's modulus must be greater than zero.");
 }
 
 // Check Poisson's ratio.
@@ -502,34 +502,9 @@ if (Number.isFinite(nu) && (nu <= -1 || nu >= 0.5)) {
 }
 
 // Display all errors together.
-if (errors.length > 0) {
+if (validationErrors.length > 0) {
     document.getElementById("rosetteResults").innerHTML =
-        validationErrors.map((error => `<p style="color:red;">${error}</p>`).join("");
-    return;
-}
-    let ex, ey, gamma;
-// Create a list to store validation errors.
-let errors = [];
-
-// Check numerical inputs.
-if (![ea, eb, ec, E, nu].every(Number.isFinite)) {
-    errors.push("Please enter valid numerical values in all fields.");
-}
-
-// Check Young's modulus.
-if (Number.isFinite(E) && E <= 0) {
-    errors.push("Young's modulus must be greater than zero.");
-}
-
-// Check Poisson's ratio.
-if (Number.isFinite(nu) && (nu <= -1 || nu >= 0.5)) {
-    errors.push("Poisson's ratio must be between -1 and 0.5.");
-}
-
-// Display all errors together.
-if (errors.length > 0) {
-    document.getElementById("rosetteResults").innerHTML =
-        errors.map(error => `<p style="color:red;">${error}</p>`).join("");
+        validationErrors.map(error => `<p style="color:red;">${error}</p>`).join("");
     return;
 }
     if (type === "rectangular") {
