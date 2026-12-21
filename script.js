@@ -484,13 +484,13 @@ const E = Number(youngInput) * 1000;
 const nu = Number(poissonInput);
 
     if (![ea, eb, ec, E, nu].every(Number.isFinite) ||
-        E <= 0 || nu <= -1 || nu >= 0.5) {
+    E <= 0 || nu <= -1 || nu >= 0.5) {
 
-        document.getElementById("rosetteResults").innerHTML =
-            "Please enter valid values. Poisson's ratio must be between -1 and 0.5.";
+    document.getElementById("rosetteResults").innerHTML =
+        "<p style='color:red;'>Please enter valid numerical values. Young's modulus must be greater than zero, and Poisson's ratio must be between -1 and 0.5.</p>";
 
-        return;
-    }
+    return;
+}
 
     let ex, ey, gamma;
 
