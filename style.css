@@ -98,3 +98,31 @@ button:hover {
         font-size: 22px;
     }
 }
+.visualization-section {
+    margin-top: 25px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #dbe3ee;
+    border-radius: 10px;
+}
+
+.visualization-section h3 {
+    color: #123456;
+    margin-bottom: 10px;
+}
+
+.visualization-section p {
+    color: #64748b;
+    margin-bottom: 15px;
+}
+
+.visualization-section canvas {
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+    margin: auto;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
