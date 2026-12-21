@@ -21,16 +21,32 @@ function directionText(angle, radius) {
 
 function calculateStress() {
 
-    const sx = Number(document.getElementById("sx").value);
-    const sy = Number(document.getElementById("sy").value);
-    const txy = Number(document.getElementById("txy").value);
-    const angle = Number(document.getElementById("angle").value);
+    
+const sxInput = document.getElementById("sx").value.trim();
+const syInput = document.getElementById("sy").value.trim();
+const txyInput = document.getElementById("txy").value.trim();
+const angleInput = document.getElementById("angle").value.trim();
 
-    if (![sx, sy, txy, angle].every(Number.isFinite)) {
-        document.getElementById("stressResults").innerHTML =
-            "Please enter valid numerical stress values.";
-        return;
-    }
+// Check for empty fields.
+if ([sxInput, syInput, txyInput, angleInput].some(value => value === "")) {
+    document.getElementById("stressResults").innerHTML =
+        "<p style='color:red;'>Please fill in all stress input fields.</p>";
+    return;
+}
+
+// Convert inputs into numbers.
+const sx = Number(sxInput);
+const sy = Number(syInput);
+const txy = Number(txyInput);
+const angle = Number(angleInput);
+
+// Check that all inputs are valid numbers.
+if (![sx, sy, txy, angle].every(Number.isFinite)) {
+    document.getElementById("stressResults").innerHTML =
+        "<p style='color:red;'>Please enter valid numerical values.</p>";
+    return;
+}
+
 
     const theta = angle * Math.PI / 180;
 
