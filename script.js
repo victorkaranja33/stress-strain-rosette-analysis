@@ -201,13 +201,28 @@ function drawMohrCircle(sx, sy, txy, sigmaN, tauNT, radius) {
         ctx.fillText(label, X(x) + dx, Y(y) + dy);
     }
 
-    // Original stress points.
-    point(sx, txy, "#16a34a", "A");
-    point(sy, -txy, "#16a34a", "B");
+    // Check whether two plotted points overlap.
+function pointsOverlap(x1, y1, x2, y2) {
+    return Math.hypot(
+        X(x1) - X(x2),
+        Y(y1) - Y(y2)
+    ) < 14;
+}
 
-    // Principal stress points.
-    point(s1, 0, "#dc2626", "σ1", 5, -12);
-    point(s2, 0, "#dc2626", "σ2", 5, -12);
+// Original stress points.
+if (!pointsOverlap(sx, txy, s1, 0) &&
+    !pointsOverlap(sx, txy, s2, 0)) {
+    point(sx, txy, "#16a34a", "A", -15, -12);
+}
+
+if (!pointsOverlap(sy, -txy, s1, 0) &&
+    !pointsOverlap(sy, -txy, s2, 0)) {
+    point(sy, -txy, "#16a34a", "B", -15, 18);
+}
+
+// Principal stress points.
+point(s1, 0, "#dc2626", "σ1", 8, -12);
+point(s2, 0, "#dc2626", "σ2", 8, -12);
 
     // Selected plane point.
     point(sigmaN, tauNT, "#9333ea", "P", 8, 14);
