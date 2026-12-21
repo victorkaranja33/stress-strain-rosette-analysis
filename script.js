@@ -538,3 +538,286 @@ function calculateRosette() {
 
 calculateStress();
 calculateRosette();
+
+// ==========================================
+// 7. ENGINEERING VALIDATION
+// ==========================================
+
+function runValidation() {
+
+    const tolerance = 0.01;
+
+    const tests = [];
+
+    function compare(testName, parameter, expected, actual) {
+
+        const error = Math.abs(expected - actual);
+
+        tests.push({
+            testName,
+            parameter,
+            expected,
+            actual,
+            error,
+            passed: error <= tolerance
+        });
+    }
+
+    // --------------------------------------
+    // TEST 1: STRESS TRANSFORMATION
+    // --------------------------------------
+
+    {
+        const sx = 80;
+        const sy = 20;
+        const txy = 30;
+        const angle = 30 * Math.PI / 180;
+
+        const avg = (sx + sy) / 2;
+
+        const R = Math.sqrt(
+            Math.pow((sx - sy) / 2, 2) + txy * txy
+        );
+
+        const s1 = avg + R;
+        const s2 = avg - R;
+
+        const thetaP =
+            0.5 * Math.atan2(2 * txy, sx - sy) * 180 / Math.PI;
+
+        const sn = avg
+            + ((sx - sy) / 2) * Math.cos(2 * angle)
+            + txy * Math.sin(2 * angle);
+
+        const tau = -((sx - sy) / 2) * Math.sin(2 * angle)
+            + txy * Math.cos(2 * angle);
+
+        const name = "Stress Test 1";
+
+        compare(name, "Average stress (MPa)", 50, avg);
+        compare(name, "Principal stress 1 (MPa)", 92.426407, s1);
+        compare(name, "Principal stress 2 (MPa)", 7.573593, s2);
+        compare(name, "Principal direction (degrees)", 22.5, thetaP);
+        compare(name, "Maximum shear (MPa)", 42.426407, R);
+        compare(name, "Normal stress (MPa)", 90.980762, sn);
+        compare(name, "Shear stress (MPa)", -10.980762, tau);
+    }
+
+    // --------------------------------------
+    // TEST 2: STRESS TRANSFORMATION
+    // --------------------------------------
+
+    {
+        const sx = -40;
+        const sy = 60;
+        const txy = -20;
+        const angle = -15 * Math.PI / 180;
+
+        const avg = (sx + sy) / 2;
+
+        const R = Math.sqrt(
+            Math.pow((sx - sy) / 2, 2) + txy * txy
+        );
+
+        const s1 = avg + R;
+        const s2 = avg - R;
+
+        const thetaP =
+            0.5 * Math.atan2(2 * txy, sx - sy) * 180 / Math.PI;
+
+        const sn = avg
+            + ((sx - sy) / 2) * Math.cos(2 * angle)
+            + txy * Math.sin(2 * angle);
+
+        const tau = -((sx - sy) / 2) * Math.sin(2 * angle)
+            + txy * Math.cos(2 * angle);
+
+        const name = "Stress Test 2";
+
+        compare(name, "Average stress (MPa)", 10, avg);
+        compare(name, "Principal stress 1 (MPa)", 63.851648, s1);
+        compare(name, "Principal stress 2 (MPa)", -43.851648, s2);
+        compare(name, "Principal direction (degrees)", -79.099296, thetaP);
+        compare(name, "Maximum shear (MPa)", 53.851648, R);
+        compare(name, "Normal stress (MPa)", -23.301270, sn);
+        compare(name, "Shear stress (MPa)", -42.320508, tau);
+    }
+
+    // --------------------------------------
+    // TEST 3: RECTANGULAR ROSETTE
+    // --------------------------------------
+
+    {
+        const ea = 500;
+        const eb = 200;
+        const ec = -100;
+
+        const E = 200000;
+        const nu = 0.3;
+
+        const ex = ea;
+        const ey = ec;
+        const gamma = 2 * eb - ea - ec;
+
+        const avg = (ex + ey) / 2;
+
+        const R = Math.sqrt(
+            Math.pow((ex - ey) / 2, 2) +
+            Math.pow(gamma / 2, 2)
+        );
+
+        const e1 = avg + R;
+        const e2 = avg - R;
+
+        const sx = E / (1 - nu * nu) *
+            (ex * 1e-6 + nu * ey * 1e-6);
+
+        const sy = E / (1 - nu * nu) *
+            (ey * 1e-6 + nu * ex * 1e-6);
+
+        const tau = E / (2 * (1 + nu)) *
+            gamma * 1e-6;
+
+        const name = "Rectangular Rosette";
+
+        compare(name, "X strain (microstrain)", 500, ex);
+        compare(name, "Y strain (microstrain)", -100, ey);
+        compare(name, "Shear strain (microstrain)", 0, gamma);
+        compare(name, "Principal strain 1 (microstrain)", 500, e1);
+        compare(name, "Principal strain 2 (microstrain)", -100, e2);
+        compare(name, "X stress (MPa)", 103.296703, sx);
+        compare(name, "Y stress (MPa)", 10.989011, sy);
+        compare(name, "Shear stress (MPa)", 0, tau);
+    }
+
+    // --------------------------------------
+    // TEST 4: DELTA ROSETTE
+    // --------------------------------------
+
+    {
+        const ea = 300;
+        const eb = 100;
+        const ec = -100;
+
+        const E = 200000;
+        const nu = 0.3;
+
+        const ex = ea;
+
+        const ey = (2 / 3) *
+            (eb + ec - ea / 2);
+
+        const gamma = (2 / Math.sqrt(3)) *
+            (eb - ec);
+
+        const avg = (ex + ey) / 2;
+
+        const R = Math.sqrt(
+            Math.pow((ex - ey) / 2, 2) +
+            Math.pow(gamma / 2, 2)
+        );
+
+        const e1 = avg + R;
+        const e2 = avg - R;
+
+        const thetaP =
+            0.5 * Math.atan2(gamma, ex - ey) * 180 / Math.PI;
+
+        const sx = E / (1 - nu * nu) *
+            (ex * 1e-6 + nu * ey * 1e-6);
+
+        const sy = E / (1 - nu * nu) *
+            (ey * 1e-6 + nu * ex * 1e-6);
+
+        const tau = E / (2 * (1 + nu)) *
+            gamma * 1e-6;
+
+        const avgS = (sx + sy) / 2;
+
+        const RS = Math.sqrt(
+            Math.pow((sx - sy) / 2, 2) + tau * tau
+        );
+
+        const name = "Delta Rosette";
+
+        compare(name, "X strain (microstrain)", 300, ex);
+        compare(name, "Y strain (microstrain)", -100, ey);
+        compare(name, "Shear strain (microstrain)", 230.940108, gamma);
+        compare(name, "Principal strain 1 (microstrain)", 330.940108, e1);
+        compare(name, "Principal strain 2 (microstrain)", -130.940108, e2);
+        compare(name, "Principal direction (degrees)", 15, thetaP);
+        compare(name, "X stress (MPa)", 59.340659, sx);
+        compare(name, "Y stress (MPa)", -2.197802, sy);
+        compare(name, "Shear stress (MPa)", 17.765393, tau);
+        compare(name, "Principal stress 1 (MPa)", 64.101, avgS + RS);
+        compare(name, "Principal stress 2 (MPa)", -6.958, avgS - RS);
+    }
+
+    // --------------------------------------
+    // DISPLAY VALIDATION RESULTS
+    // --------------------------------------
+
+    const passed = tests.filter(t => t.passed).length;
+    const failed = tests.length - passed;
+
+    document.getElementById("validationSummary").innerHTML = `
+        <h3>Validation Summary</h3>
+        <p>Total comparisons: ${tests.length}</p>
+        <p class="validation-pass">Passed: ${passed}</p>
+        <p class="validation-fail">Failed: ${failed}</p>
+        <h3>${failed === 0
+            ? "All validation comparisons passed."
+            : "Some comparisons need investigation."}</h3>
+        <p>Acceptance tolerance: ±${tolerance} (in the relevant units).</p>
+    `;
+
+    const groups = [...new Set(tests.map(t => t.testName))];
+
+    let html = "";
+
+    groups.forEach(group => {
+
+        html += `
+            <div class="validation-group">
+                <h3>${group}</h3>
+
+                <table class="validation-table">
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Expected</th>
+                            <th>Calculated</th>
+                            <th>Absolute Error</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+        tests.filter(t => t.testName === group).forEach(t => {
+
+            html += `
+                <tr>
+                    <td>${t.parameter}</td>
+                    <td>${t.expected.toFixed(3)}</td>
+                    <td>${t.actual.toFixed(3)}</td>
+                    <td>${t.error.toFixed(6)}</td>
+                    <td class="${t.passed ? "validation-pass" : "validation-fail"}">
+                        ${t.passed ? "PASS" : "FAIL"}
+                    </td>
+                </tr>
+            `;
+        });
+
+        html += `
+                    </tbody>
+                </table>
+            </div>
+        `;
+    });
+
+    document.getElementById("validationResults").innerHTML = html;
+}
+
+// Run validation automatically when the page opens.
+runValidation();
