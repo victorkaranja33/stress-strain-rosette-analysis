@@ -483,28 +483,55 @@ const ec = Number(ecInput);
 const E = Number(youngInput) * 1000;
 const nu = Number(poissonInput);
 
-// Check that all inputs are valid numbers.
+// Create an empty list for errors.
+let errors = [];
+
+// Check numerical inputs.
 if (![ea, eb, ec, E, nu].every(Number.isFinite)) {
-    document.getElementById("rosetteResults").innerHTML =
-        "<p style='color:red;'>Please enter valid numerical values in all fields.</p>";
-    return;
+    errors.push("Please enter valid numerical values in all fields.");
 }
 
 // Check Young's modulus.
-if (E <= 0) {
-    document.getElementById("rosetteResults").innerHTML =
-        "<p style='color:red;'>Young's modulus must be greater than zero.</p>";
-    return;
+if (Number.isFinite(E) && E <= 0) {
+    errors.push("Young's modulus must be greater than zero.");
 }
 
 // Check Poisson's ratio.
-if (nu <= -1 || nu >= 0.5) {
+if (Number.isFinite(nu) && (nu <= -1 || nu >= 0.5)) {
+    errors.push("Poisson's ratio must be between -1 and 0.5.");
+}
+
+// Display all errors together.
+if (errors.length > 0) {
     document.getElementById("rosetteResults").innerHTML =
-        "<p style='color:red;'>Poisson's ratio must be between -1 and 0.5.</p>";
+        errors.map(error => `<p style="color:red;">${error}</p>`).join("");
     return;
 }
     let ex, ey, gamma;
+// Create a list to store validation errors.
+let errors = [];
 
+// Check numerical inputs.
+if (![ea, eb, ec, E, nu].every(Number.isFinite)) {
+    errors.push("Please enter valid numerical values in all fields.");
+}
+
+// Check Young's modulus.
+if (Number.isFinite(E) && E <= 0) {
+    errors.push("Young's modulus must be greater than zero.");
+}
+
+// Check Poisson's ratio.
+if (Number.isFinite(nu) && (nu <= -1 || nu >= 0.5)) {
+    errors.push("Poisson's ratio must be between -1 and 0.5.");
+}
+
+// Display all errors together.
+if (errors.length > 0) {
+    document.getElementById("rosetteResults").innerHTML =
+        errors.map(error => `<p style="color:red;">${error}</p>`).join("");
+    return;
+}
     if (type === "rectangular") {
 
         ex = ea;
