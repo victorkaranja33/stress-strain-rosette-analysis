@@ -126,3 +126,58 @@ button:hover {
     border: 1px solid #e2e8f0;
     border-radius: 8px;
 }
+
+.validation-section {
+    grid-column: 1 / -1;
+    margin-top: 20px;
+    padding: 25px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+.validation-section h2 {
+    color: #123456;
+}
+
+.validation-section > p {
+    color: #64748b;
+    margin-bottom: 15px;
+}
+
+.validation-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+.validation-table th,
+.validation-table td {
+    padding: 11px;
+    border: 1px solid #dbe3ee;
+    text-align: left;
+}
+
+.validation-table th {
+    background: #eaf1fb;
+}
+
+.validation-pass {
+    color: #15803d;
+    font-weight: bold;
+}
+
+.validation-fail {
+    color: #dc2626;
+    font-weight: bold;
+}
+
+.validation-group {
+    margin-top: 25px;
+    overflow-x: auto;
+}
+
+.validation-group h3 {
+    color: #123456;
+}
