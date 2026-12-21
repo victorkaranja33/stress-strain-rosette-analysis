@@ -243,3 +243,63 @@ section,
 header {
     scroll-margin-top: 90px;
 }
+
+/* =================================
+   DARK MODE
+================================= */
+
+body.dark-mode {
+    background: #111827;
+    color: #f1f5f9;
+}
+
+body.dark-mode header {
+    background: #1e293b;
+    color: white;
+}
+
+body.dark-mode main section {
+    background: #1e293b;
+    color: #f1f5f9;
+}
+
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3 {
+    color: #f8fafc;
+}
+
+body.dark-mode p,
+body.dark-mode label {
+    color: #cbd5e1;
+}
+
+body.dark-mode input,
+body.dark-mode select {
+    background: #334155;
+    color: white;
+    border: 1px solid #64748b;
+}
+
+body.dark-mode .visualization-section {
+    background: #334155;
+    border-color: #475569;
+}
+
+body.dark-mode .validation-section {
+    background: #1e293b;
+}
+
+body.dark-mode .validation-table th {
+    background: #334155;
+    color: white;
+}
+
+body.dark-mode .validation-table td {
+    color: #e2e8f0;
+    border-color: #475569;
+}
+
+body.dark-mode .validation-table {
+    border-color: #475569;
+}
