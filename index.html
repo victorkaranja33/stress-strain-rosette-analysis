@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stress and Strain Rosette Analysis</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <h1>Stress and Strain Rosette Analysis</h1>
+        <p>Interactive Engineering Analysis Application</p>
+    </header>
+
+    <main>
+        <section>
+            <h2>2D Stress Transformation</h2>
+
+            <label>Stress in X direction (MPa)</label>
+            <input type="number" id="sx" value="80">
+
+            <label>Stress in Y direction (MPa)</label>
+            <input type="number" id="sy" value="20">
+
+            <label>Shear stress (MPa)</label>
+            <input type="number" id="txy" value="30">
+
+            <label>Plane angle (degrees)</label>
+            <input type="number" id="angle" value="30">
+
+            <button onclick="calculateStress()">Calculate Stress</button>
+
+            <div id="stressResults"></div>
+        </section>
+
+        <section>
+            <h2>Strain Rosette Analysis</h2>
+
+            <label>Rosette type</label>
+            <select id="rosette">
+                <option value="rectangular">Rectangular (0°, 45°, 90°)</option>
+                <option value="delta">Delta (0°, 60°, 120°)</option>
+            </select>
+
+            <label>Strain gauge A (microstrain)</label>
+            <input type="number" id="ea" value="500">
+
+            <label>Strain gauge B (microstrain)</label>
+            <input type="number" id="eb" value="200">
+
+            <label>Strain gauge C (microstrain)</label>
+            <input type="number" id="ec" value="-100">
+
+            <label>Young's modulus (GPa)</label>
+            <input type="number" id="young" value="200">
+
+            <label>Poisson's ratio</label>
+            <input type="number" id="poisson" value="0.3">
+
+            <button onclick="calculateRosette()">Calculate Rosette</button>
+
+            <div id="rosetteResults"></div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
