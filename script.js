@@ -1,23 +1,52 @@
 
+// ==========================================
+// 1. GENERAL HELPER FUNCTIONS
+// ==========================================
+
+function normalizeAngle(angle) {
+    return ((angle % 180) + 180) % 180;
+}
+
+function directionText(angle, radius) {
+    if (radius < 1e-10) {
+        return "Indeterminate (equal principal values)";
+    }
+    return normalizeAngle(angle).toFixed(3) + "°";
+}
+
+
+// ==========================================
+// 2. STRESS TRANSFORMATION CALCULATIONS
+// ==========================================
+
 function calculateStress() {
+
     const sx = Number(document.getElementById("sx").value);
     const sy = Number(document.getElementById("sy").value);
     const txy = Number(document.getElementById("txy").value);
     const angle = Number(document.getElementById("angle").value);
 
+    if (![sx, sy, txy, angle].every(Number.isFinite)) {
+        document.getElementById("stressResults").innerHTML =
+            "Please enter valid numerical stress values.";
+        return;
+    }
+
     const theta = angle * Math.PI / 180;
 
     const average = (sx + sy) / 2;
+
     const radius = Math.sqrt(
-        Math.pow((sx - sy) / 2, 2) + Math.pow(txy, 2)
+        Math.pow((sx - sy) / 2, 2) + txy * txy
     );
 
     const s1 = average + radius;
     const s2 = average - radius;
 
-    const principalAngle = 0.5 * Math.atan2(
-        2 * txy, sx - sy
-    ) * 180 / Math.PI;
+    const principalAngle =
+        0.5 * Math.atan2(2 * txy, sx - sy) * 180 / Math.PI;
+
+    const secondPrincipalAngle = principalAngle + 90;
 
     const normalStress = average
         + ((sx - sy) / 2) * Math.cos(2 * theta)
@@ -26,21 +55,379 @@ function calculateStress() {
     const shearStress = -((sx - sy) / 2) * Math.sin(2 * theta)
         + txy * Math.cos(2 * theta);
 
+    const perpendicularNormal = average
+        - ((sx - sy) / 2) * Math.cos(2 * theta)
+        - txy * Math.sin(2 * theta);
+
     document.getElementById("stressResults").innerHTML = `
         <h3>Stress Results</h3>
+
         <p>Average stress: ${average.toFixed(3)} MPa</p>
         <p>Mohr's circle radius: ${radius.toFixed(3)} MPa</p>
-        <p>Maximum principal stress: ${s1.toFixed(3)} MPa</p>
-        <p>Minimum principal stress: ${s2.toFixed(3)} MPa</p>
-        <p>Principal direction: ${principalAngle.toFixed(3)}°</p>
+
+        <h3>Principal Stresses</h3>
+        <p>Maximum principal stress (σ1): ${s1.toFixed(3)} MPa</p>
+        <p>Minimum principal stress (σ2): ${s2.toFixed(3)} MPa</p>
+
+        <h3>Principal Directions</h3>
+        <p>σ1 direction: ${directionText(principalAngle, radius)}</p>
+        <p>σ2 direction: ${directionText(secondPrincipalAngle, radius)}</p>
+        <p>Directions are measured counterclockwise from the positive x-axis.</p>
+
+        <h3>Selected Plane</h3>
+        <p>Selected angle: ${angle.toFixed(3)}°</p>
+        <p>Normal stress (σn): ${normalStress.toFixed(3)} MPa</p>
+        <p>Shear stress (τnt): ${shearStress.toFixed(3)} MPa</p>
+        <p>Perpendicular normal stress: ${perpendicularNormal.toFixed(3)} MPa</p>
+
+        <h3>Maximum Shear Stress</h3>
         <p>Maximum in-plane shear: ${radius.toFixed(3)} MPa</p>
-        <p>Normal stress on selected plane: ${normalStress.toFixed(3)} MPa</p>
-        <p>Shear stress on selected plane: ${shearStress.toFixed(3)} MPa</p>
     `;
+
+    // Update both diagrams whenever stress inputs change.
+    drawMohrCircle(sx, sy, txy, normalStress, shearStress, radius);
+    drawStressElement(
+        sx, sy, txy, theta,
+        normalStress, perpendicularNormal, shearStress
+    );
 }
 
 
+// ==========================================
+// 3. MOHR'S CIRCLE DRAWING
+// ==========================================
+
+function drawMohrCircle(sx, sy, txy, sigmaN, tauNT, radius) {
+
+    const canvas = document.getElementById("mohrCanvas");
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+
+    const W = canvas.width;
+    const H = canvas.height;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const average = (sx + sy) / 2;
+
+    const s1 = average + radius;
+    const s2 = average - radius;
+
+    // Include all important points in the graph limits.
+    let minX = Math.min(0, s1, s2, sx, sy, sigmaN);
+    let maxX = Math.max(0, s1, s2, sx, sy, sigmaN);
+
+    let minY = Math.min(0, -radius, -txy, tauNT);
+    let maxY = Math.max(0, radius, txy, tauNT);
+
+    const padX = Math.max(1, (maxX - minX) * 0.12);
+    const padY = Math.max(1, (maxY - minY) * 0.12);
+
+    minX -= padX;
+    maxX += padX;
+    minY -= padY;
+    maxY += padY;
+
+    const left = 55;
+    const right = 475;
+    const top = 30;
+    const bottom = 285;
+
+    const plotW = right - left;
+    const plotH = bottom - top;
+
+    // Equal scale on both axes keeps the circle circular.
+    const scale = Math.min(
+        plotW / (maxX - minX),
+        plotH / (maxY - minY)
+    );
+
+    const offsetX = left + (plotW - (maxX - minX) * scale) / 2;
+    const offsetY = top + (plotH - (maxY - minY) * scale) / 2;
+
+    function X(value) {
+        return offsetX + (value - minX) * scale;
+    }
+
+    function Y(value) {
+        return offsetY + (maxY - value) * scale;
+    }
+
+    // Draw coordinate axes.
+    ctx.strokeStyle = "#64748b";
+    ctx.lineWidth = 1.5;
+
+    if (minX <= 0 && maxX >= 0) {
+        ctx.beginPath();
+        ctx.moveTo(X(0), top);
+        ctx.lineTo(X(0), bottom);
+        ctx.stroke();
+    }
+
+    if (minY <= 0 && maxY >= 0) {
+        ctx.beginPath();
+        ctx.moveTo(left, Y(0));
+        ctx.lineTo(right, Y(0));
+        ctx.stroke();
+    }
+
+    // Draw Mohr's circle.
+    ctx.strokeStyle = "#2563eb";
+    ctx.lineWidth = 3;
+
+    ctx.beginPath();
+    ctx.arc(X(average), Y(0), radius * scale, 0, 2 * Math.PI);
+    ctx.stroke();
+
+    // Draw the diameter joining the original stress points.
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+    ctx.moveTo(X(sx), Y(txy));
+    ctx.lineTo(X(sy), Y(-txy));
+    ctx.stroke();
+
+    // Draw a point and its label.
+    function point(x, y, color, label, dx = 7, dy = -7) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(X(x), Y(y), 5, 0, 2 * Math.PI);
+        ctx.fill();
+
+        ctx.fillStyle = "#172033";
+        ctx.font = "bold 12px Arial";
+        ctx.fillText(label, X(x) + dx, Y(y) + dy);
+    }
+
+    // Original stress points.
+    point(sx, txy, "#16a34a", "A");
+    point(sy, -txy, "#16a34a", "B");
+
+    // Principal stress points.
+    point(s1, 0, "#dc2626", "σ1", 5, -12);
+    point(s2, 0, "#dc2626", "σ2", 5, -12);
+
+    // Selected plane point.
+    point(sigmaN, tauNT, "#9333ea", "P", 8, 14);
+
+    // Circle centre.
+    point(average, 0, "#111827", "C", 5, 15);
+
+    // Maximum shear points.
+    point(average, radius, "#ea580c", "τmax", 5, -8);
+    point(average, -radius, "#ea580c", "-τmax", 5, 15);
+
+    // Axis labels.
+    ctx.fillStyle = "#172033";
+    ctx.font = "13px Arial";
+    ctx.fillText("τ (MPa)", 8, 20);
+    ctx.fillText("σ (MPa)", 425, 320);
+
+    ctx.font = "11px Arial";
+    ctx.fillText("Positive shear is plotted upward.", 145, 340);
+}
+
+
+// ==========================================
+// 4. ROTATED STRESS ELEMENT DRAWING
+// ==========================================
+
+function drawStressElement(
+    sx, sy, txy, theta,
+    sigmaN, sigmaT, tauNT
+) {
+
+    const canvas = document.getElementById("stressElementCanvas");
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const maxStress = Math.max(
+        Math.abs(sx), Math.abs(sy), Math.abs(txy),
+        Math.abs(sigmaN), Math.abs(sigmaT), Math.abs(tauNT), 1
+    );
+
+    // Convert a mathematical point to a canvas point.
+    function screenPoint(cx, cy, scale, p) {
+        return {
+            x: cx + p.x * scale,
+            y: cy - p.y * scale
+        };
+    }
+
+    // Draw an arrow in a mathematical direction.
+    function arrow(cx, cy, scale, start, direction, value, color) {
+
+        if (Math.abs(value) < 1e-10) return;
+
+        const length = 15 + 25 * Math.abs(value) / maxStress;
+        const sign = Math.sign(value);
+
+        const p1 = screenPoint(cx, cy, scale, start);
+
+        const end = {
+            x: start.x + sign * direction.x * length / scale,
+            y: start.y + sign * direction.y * length / scale
+        };
+
+        const p2 = screenPoint(cx, cy, scale, end);
+
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.5;
+
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+        const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+        const head = 7;
+
+        ctx.beginPath();
+        ctx.moveTo(p2.x, p2.y);
+        ctx.lineTo(
+            p2.x - head * Math.cos(angle - Math.PI / 6),
+            p2.y - head * Math.sin(angle - Math.PI / 6)
+        );
+        ctx.lineTo(
+            p2.x - head * Math.cos(angle + Math.PI / 6),
+            p2.y - head * Math.sin(angle + Math.PI / 6)
+        );
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    function drawElement(cx, cy, angle, normal1, normal2, shear, title, details) {
+
+        const half = 48;
+        const scale = 1;
+
+        const n = {
+            x: Math.cos(angle),
+            y: Math.sin(angle)
+        };
+
+        const t = {
+            x: -Math.sin(angle),
+            y: Math.cos(angle)
+        };
+
+        function add(a, b) {
+            return { x: a.x + b.x, y: a.y + b.y };
+        }
+
+        function multiply(v, factor) {
+            return { x: v.x * factor, y: v.y * factor };
+        }
+
+        const corners = [
+            add(multiply(n, -half), multiply(t, -half)),
+            add(multiply(n, half), multiply(t, -half)),
+            add(multiply(n, half), multiply(t, half)),
+            add(multiply(n, -half), multiply(t, half))
+        ];
+
+        // Draw the element boundary.
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+
+        corners.forEach((p, i) => {
+            const q = screenPoint(cx, cy, scale, p);
+
+            if (i === 0) ctx.moveTo(q.x, q.y);
+            else ctx.lineTo(q.x, q.y);
+        });
+
+        ctx.closePath();
+        ctx.stroke();
+
+        // Draw local coordinate axes.
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "#94a3b8";
+
+        const axisN1 = screenPoint(cx, cy, scale, multiply(n, -75));
+        const axisN2 = screenPoint(cx, cy, scale, multiply(n, 75));
+
+        const axisT1 = screenPoint(cx, cy, scale, multiply(t, -75));
+        const axisT2 = screenPoint(cx, cy, scale, multiply(t, 75));
+
+        ctx.beginPath();
+        ctx.moveTo(axisN1.x, axisN1.y);
+        ctx.lineTo(axisN2.x, axisN2.y);
+        ctx.moveTo(axisT1.x, axisT1.y);
+        ctx.lineTo(axisT2.x, axisT2.y);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+
+        // Face midpoints.
+        const plusN = multiply(n, half);
+        const minusN = multiply(n, -half);
+        const plusT = multiply(t, half);
+        const minusT = multiply(t, -half);
+
+        // Normal stress arrows (red).
+        arrow(cx, cy, scale, plusN, n, normal1, "#dc2626");
+        arrow(cx, cy, scale, minusN, multiply(n, -1), normal1, "#dc2626");
+        arrow(cx, cy, scale, plusT, t, normal2, "#dc2626");
+        arrow(cx, cy, scale, minusT, multiply(t, -1), normal2, "#dc2626");
+
+        // Shear stress arrows (blue).
+        arrow(cx, cy, scale, plusN, t, shear, "#2563eb");
+        arrow(cx, cy, scale, minusN, multiply(t, -1), shear, "#2563eb");
+        arrow(cx, cy, scale, plusT, n, shear, "#2563eb");
+        arrow(cx, cy, scale, minusT, multiply(n, -1), shear, "#2563eb");
+
+        // Element title and values.
+        ctx.fillStyle = "#172033";
+        ctx.font = "bold 13px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(title, cx, 20);
+
+        ctx.font = "11px Arial";
+        ctx.fillText(details, cx, 260);
+
+        ctx.textAlign = "left";
+    }
+
+    drawElement(
+        125, 145, 0,
+        sx, sy, txy,
+        "Original x-y Element",
+        `σx ${sx.toFixed(1)} | σy ${sy.toFixed(1)} | τxy ${txy.toFixed(1)} MPa`
+    );
+
+    drawElement(
+        375, 145, theta,
+        sigmaN, sigmaT, tauNT,
+        "Rotated Element",
+        `σn ${sigmaN.toFixed(1)} | σt ${sigmaT.toFixed(1)} | τnt ${tauNT.toFixed(1)} MPa`
+    );
+
+    ctx.font = "12px Arial";
+    ctx.fillStyle = "#dc2626";
+    ctx.fillText("Red: Normal stress", 65, 305);
+
+    ctx.fillStyle = "#2563eb";
+    ctx.fillText("Blue: Shear stress", 285, 305);
+
+    ctx.fillStyle = "#64748b";
+    ctx.fillText("Arrows indicate stress direction; lengths are illustrative.", 85, 330);
+}
+
+
+// ==========================================
+// 5. STRAIN ROSETTE CALCULATIONS
+// ==========================================
+
 function calculateRosette() {
+
     const type = document.getElementById("rosette").value;
 
     const ea = Number(document.getElementById("ea").value);
@@ -50,19 +437,25 @@ function calculateRosette() {
     const E = Number(document.getElementById("young").value) * 1000;
     const nu = Number(document.getElementById("poisson").value);
 
-    if (E <= 0 || nu <= -1 || nu >= 0.5) {
+    if (![ea, eb, ec, E, nu].every(Number.isFinite) ||
+        E <= 0 || nu <= -1 || nu >= 0.5) {
+
         document.getElementById("rosetteResults").innerHTML =
-            "Please enter a valid Young's modulus and Poisson's ratio.";
+            "Please enter valid values. Poisson's ratio must be between -1 and 0.5.";
+
         return;
     }
 
     let ex, ey, gamma;
 
     if (type === "rectangular") {
+
         ex = ea;
         ey = ec;
         gamma = 2 * eb - ea - ec;
+
     } else {
+
         ex = ea;
         ey = (2 / 3) * (eb + ec - ea / 2);
         gamma = (2 / Math.sqrt(3)) * (eb - ec);
@@ -78,43 +471,70 @@ function calculateRosette() {
     const e1 = average + radius;
     const e2 = average - radius;
 
-    const principalAngle = 0.5 * Math.atan2(
-        gamma, ex - ey
-    ) * 180 / Math.PI;
+    const principalAngle =
+        0.5 * Math.atan2(gamma, ex - ey) * 180 / Math.PI;
 
-    // Convert microstrain to dimensionless strain.
+    const secondPrincipalAngle = principalAngle + 90;
+
+    // Convert microstrain into dimensionless strain.
     const exActual = ex * 1e-6;
     const eyActual = ey * 1e-6;
     const gammaActual = gamma * 1e-6;
 
-    // Plane stress equations; E is in MPa.
+    // Convert strain into plane stresses.
     const sx = E / (1 - nu * nu) * (exActual + nu * eyActual);
     const sy = E / (1 - nu * nu) * (eyActual + nu * exActual);
     const txy = E / (2 * (1 + nu)) * gammaActual;
 
     const stressAverage = (sx + sy) / 2;
+
     const stressRadius = Math.sqrt(
         Math.pow((sx - sy) / 2, 2) + txy * txy
     );
 
+    const stressAngle =
+        0.5 * Math.atan2(2 * txy, sx - sy) * 180 / Math.PI;
+
     document.getElementById("rosetteResults").innerHTML = `
-        <h3>Strain Results</h3>
+        <h3>Calculated Strains</h3>
+
         <p>Normal strain X: ${ex.toFixed(3)} με</p>
         <p>Normal strain Y: ${ey.toFixed(3)} με</p>
         <p>Engineering shear strain: ${gamma.toFixed(3)} με</p>
-        <p>Maximum principal strain: ${e1.toFixed(3)} με</p>
-        <p>Minimum principal strain: ${e2.toFixed(3)} με</p>
-        <p>Principal direction: ${principalAngle.toFixed(3)}°</p>
 
-        <h3>Calculated Plane Stress</h3>
+        <h3>Principal Strains</h3>
+
+        <p>Maximum principal strain (ε1): ${e1.toFixed(3)} με</p>
+        <p>Minimum principal strain (ε2): ${e2.toFixed(3)} με</p>
+
+        <h3>Principal Strain Directions</h3>
+
+        <p>ε1 direction: ${directionText(principalAngle, radius)}</p>
+        <p>ε2 direction: ${directionText(secondPrincipalAngle, radius)}</p>
+        <p>Measured counterclockwise from the positive x-axis.</p>
+
+        <h3>Calculated Plane Stresses</h3>
+
         <p>σx: ${sx.toFixed(3)} MPa</p>
         <p>σy: ${sy.toFixed(3)} MPa</p>
         <p>τxy: ${txy.toFixed(3)} MPa</p>
+
+        <h3>Principal Stress Results</h3>
+
         <p>Maximum principal stress: ${(stressAverage + stressRadius).toFixed(3)} MPa</p>
         <p>Minimum principal stress: ${(stressAverage - stressRadius).toFixed(3)} MPa</p>
+
+        <h3>Principal Stress Direction</h3>
+
+        <p>σ1 direction: ${directionText(stressAngle, stressRadius)}</p>
+        <p>σ2 direction: ${directionText(stressAngle + 90, stressRadius)}</p>
     `;
 }
 
-// Display initial example calculations.
+
+// ==========================================
+// 6. INITIAL CALCULATIONS ON PAGE LOAD
+// ==========================================
+
 calculateStress();
 calculateRosette();
