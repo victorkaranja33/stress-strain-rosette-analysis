@@ -1063,6 +1063,36 @@ if (stressElementImage) {
         126
     );
 }
+  // ==========================================
+// ADD PAGE NUMBERS AND REPORT FOOTERS
+// ==========================================
+
+const pageCount = doc.internal.getNumberOfPages();
+
+for (let i = 1; i <= pageCount; i++) {
+
+    doc.setPage(i);
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(100, 116, 139);
+
+    doc.text(
+        "Stress and Strain Analysis Report",
+        15,
+        pageHeight - 10
+    );
+
+    doc.text(
+        "Page " + i + " of " + pageCount,
+        pageWidth - 15,
+        pageHeight - 10,
+        { align: "right" }
+    );
+}  
     // Save the PDF.
     doc.save("Stress_and_Strain_Analysis_Report.pdf");
 }
