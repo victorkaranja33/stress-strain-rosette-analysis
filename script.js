@@ -926,10 +926,10 @@ function generatePDFReport() {
 // Capture both engineering diagrams.
 const mohrImage = captureCanvas("mohrCanvas");
 const stressElementImage = captureCanvas("stressElementCanvas");
-    console.log("Mohr image:", mohrImage);
-console.log("Stress element image:", stressElementImage);
-    console.log("Mohr canvas:", document.getElementById("mohrCanvas"));
-console.log("Mohr image:", mohrImage);
+   console.log("PDF diagrams captured:", {
+    mohr: !!mohrImage,
+    stressElement: !!stressElementImage
+});
     // Report heading.
     doc.setFont("helvetica", "bold");
     doc.setFontSize(18);
