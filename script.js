@@ -984,7 +984,23 @@ const stressElementImage = captureCanvas("stressElementCanvas");
         doc.text(line, 15, y);
         y += 6;
     });
+// Add Mohr's Circle diagram.
+if (mohrImage) {
+    if (y > 210) {
+        doc.addPage();
+        y = 20;
+    }
 
+    y += 10;
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12);
+    doc.text("Mohr's Circle Diagram", 15, y);
+
+    y += 5;
+
+    doc.addImage(mohrImage, "PNG", 15, y, 170, 110);
+}
     // Start strain analysis on a new page.
     doc.addPage();
 
