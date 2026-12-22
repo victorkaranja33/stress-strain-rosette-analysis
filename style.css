@@ -340,3 +340,16 @@ body.dark-mode #stressResults p,
 body.dark-mode #rosetteResults p {
     color: #e2e8f0;
 }
+/* Improve numerical result readability */
+
+#stressResults strong,
+#rosetteResults strong {
+    color: #1d4ed8;
+    font-weight: 700;
+    font-size: 1.05em;
+}
+
+body.dark-mode #stressResults strong,
+body.dark-mode #rosetteResults strong {
+    color: #93c5fd;
+}
