@@ -901,7 +901,16 @@ themeToggle.addEventListener("click", function () {
 // ==========================================
 // 9. PDF ENGINEERING REPORT
 // ==========================================
+// Capture a canvas diagram as a PNG image.
+function captureCanvas(canvasId) {
+    const canvas = document.getElementById(canvasId);
 
+    if (!canvas) {
+        return null;
+    }
+
+    return canvas.toDataURL("image/png");
+}
 function generatePDFReport() {
 
     // Check whether jsPDF has loaded.
