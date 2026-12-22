@@ -83,10 +83,29 @@ button:hover {
 
 #stressResults, #rosetteResults {
     margin-top: 20px;
-    padding: 15px;
-    background: #eff6ff;
-    border-radius: 8px;
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #dbeafe;
+    border-left: 4px solid #2563eb;
+    border-radius: 10px;
     overflow-wrap: anywhere;
+    line-height: 1.8;
+    transition: background 0.3s ease;
+}
+
+/* Results headings */
+#stressResults h3,
+#rosetteResults h3 {
+    color: #123456;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #dbe3ee;
+}
+
+/* Results paragraphs */
+#stressResults p,
+#rosetteResults p {
+    margin-bottom: 8px;
 }
 
 @media (max-width: 750px) {
