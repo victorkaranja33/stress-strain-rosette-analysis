@@ -1043,7 +1043,24 @@ if (mohrImage) {
         doc.text(line, 15, y);
         y += 6;
     });
+// Add Rotated Stress Element diagram.
+if (stressElementImage) {
 
+    doc.addPage();
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.text("3. ROTATED STRESS ELEMENT", 15, 20);
+
+    doc.addImage(
+        stressElementImage,
+        "PNG",
+        15,
+        35,
+        180,
+        126
+    );
+}
     // Save the PDF.
     doc.save("Stress_and_Strain_Analysis_Report.pdf");
 }
