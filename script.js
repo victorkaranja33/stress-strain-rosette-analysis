@@ -898,3 +898,126 @@ themeToggle.addEventListener("click", function () {
     }
 
 });
+// ==========================================
+// 9. PDF ENGINEERING REPORT
+// ==========================================
+
+function generatePDFReport() {
+
+    // Check whether jsPDF has loaded.
+    if (!window.jspdf) {
+        alert("PDF library not loaded. Please check your internet connection.");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+
+    // Create a new PDF document.
+    const doc = new jsPDF();
+
+    // Report heading.
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.text("STRESS AND STRAIN ANALYSIS REPORT", 105, 20, {
+        align: "center"
+    });
+
+    // Report date.
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+
+    const reportDate = new Date().toLocaleString();
+
+    doc.text("Generated: " + reportDate, 15, 32);
+
+    // Report divider.
+    doc.setDrawColor(37, 99, 235);
+    doc.line(15, 38, 195, 38);
+
+    // Stress analysis heading.
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.text("1. STRESS TRANSFORMATION", 15, 50);
+
+    // Stress input values.
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(11);
+
+    doc.text("X stress: " + document.getElementById("sx").value + " MPa", 15, 62);
+    doc.text("Y stress: " + document.getElementById("sy").value + " MPa", 15, 70);
+    doc.text("Shear stress: " + document.getElementById("txy").value + " MPa", 15, 78);
+    doc.text("Plane angle: " + document.getElementById("angle").value + " degrees", 15, 86);
+
+    // Capture calculated stress results.
+    const stressText = document.getElementById("stressResults").innerText;
+
+    let y = 100;
+
+    doc.setFont("helvetica", "bold");
+    doc.text("Calculated Stress Results", 15, y);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+
+    y += 8;
+
+    const stressLines = doc.splitTextToSize(stressText, 175);
+
+    stressLines.forEach(line => {
+
+        if (y > 275) {
+            doc.addPage();
+            y = 20;
+        }
+
+        doc.text(line, 15, y);
+        y += 6;
+    });
+
+    // Start strain analysis on a new page.
+    doc.addPage();
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.text("2. STRAIN ROSETTE ANALYSIS", 15, 20);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(11);
+
+    doc.text("Rosette type: " + document.getElementById("rosette").value, 15, 32);
+    doc.text("Gauge A: " + document.getElementById("ea").value + " microstrain", 15, 42);
+    doc.text("Gauge B: " + document.getElementById("eb").value + " microstrain", 15, 52);
+    doc.text("Gauge C: " + document.getElementById("ec").value + " microstrain", 15, 62);
+    doc.text("Young's modulus: " + document.getElementById("young").value + " GPa", 15, 72);
+    doc.text("Poisson's ratio: " + document.getElementById("poisson").value, 15, 82);
+
+    // Capture calculated strain results.
+    const rosetteText = document.getElementById("rosetteResults").innerText;
+
+    doc.setFont("helvetica", "bold");
+    doc.text("Calculated Strain Results", 15, 98);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+
+    y = 108;
+
+    const rosetteLines = doc.splitTextToSize(rosetteText, 175);
+
+    rosetteLines.forEach(line => {
+
+        if (y > 275) {
+            doc.addPage();
+            y = 20;
+        }
+
+        doc.text(line, 15, y);
+        y += 6;
+    });
+
+    // Save the PDF.
+    doc.save("Stress_and_Strain_Analysis_Report.pdf");
+}
+
+// Connect the PDF button.
+document.getElementById("generateReport").addEventListener("click", generatePDFReport);
