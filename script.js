@@ -923,7 +923,9 @@ function generatePDFReport() {
 
     // Create a new PDF document.
     const doc = new jsPDF();
-
+// Capture both engineering diagrams.
+const mohrImage = captureCanvas("mohrCanvas");
+const stressElementImage = captureCanvas("stressElementCanvas");
     // Report heading.
     doc.setFont("helvetica", "bold");
     doc.setFontSize(18);
